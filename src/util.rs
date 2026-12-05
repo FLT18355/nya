@@ -247,10 +247,13 @@ pub fn run_with_spinner(command: &mut Command, label: &str) -> Result<(), String
             Ok(None) => {
                 if crate::ui::is_tty() {
                     let line = format!(
-                        "  {} {}  {:.0}s",
+                        "  {} {}  {}",
                         crate::ui::paint(crate::ui::spinner(frame), crate::ui::PINK),
                         crate::ui::paint(label, crate::ui::MAUVE),
-                        started.elapsed().as_secs_f64()
+                        crate::ui::paint(
+                            format!("{:.0}s", started.elapsed().as_secs_f64()),
+                            crate::ui::OVERLAY2
+                        )
                     );
                     crate::ui::live_line(&line);
                 }

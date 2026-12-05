@@ -29,7 +29,10 @@ fn main() -> ExitCode {
             Ok(())
         }
         "version" | "-V" | "--version" | "-v" => {
-            println!("{}", ui::version());
+            println!(
+                "{}",
+                ui::gradient(&ui::version(), &[ui::LAVENDER, ui::MAUVE, ui::PINK])
+            );
             Ok(())
         }
         other => {
