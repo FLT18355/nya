@@ -36,6 +36,20 @@ pub const ICON_CARET_RIGHT: &str = "\u{f0da}";
 pub const ICON_COOKIE: &str = "\u{f563}";
 pub const ICON_FOLDER: &str = "\u{f07b}";
 pub const ICON_REPLACE: &str = "\u{f0ec}";
+pub const ICON_FILE: &str = "\u{f15b}";
+pub const ICON_LINK: &str = "\u{f0c1}";
+pub const ICON_TAG: &str = "\u{f02b}";
+pub const ICON_FILE_CODE: &str = "\u{f1c9}";
+pub const ICON_GLOBE: &str = "\u{f0ac}";
+pub const ICON_HDD: &str = "\u{f0a0}";
+pub const ICON_LOCK: &str = "\u{f023}";
+pub const ICON_USER: &str = "\u{f007}";
+pub const ICON_USERS: &str = "\u{f0c0}";
+pub const ICON_DATABASE: &str = "\u{f1c0}";
+pub const ICON_CLOCK: &str = "\u{f017}";
+pub const ICON_EYE: &str = "\u{f06e}";
+pub const ICON_CALENDAR: &str = "\u{f073}";
+pub const ICON_FOLDER_OPEN: &str = "\u{f07c}";
 
 const RESET: &str = "\x1b[0m";
 const SPINNERS: [&str; 10] = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
@@ -158,6 +172,7 @@ pub fn home() {
     command(ICON_DOWNLOAD, "bili", "下载 Bilibili 音视频喵");
     command(ICON_ARCHIVE, "x", "解压 tar / zip / 7z / rar 喵");
     command(ICON_MUSIC, "audio", "转换音频格式喵");
+    command(ICON_FILE, "file", "查看文件信息喵");
     command(ICON_REPLACE, "replace", "直接替换文件喵");
     command(ICON_SETTINGS, "config", "查看或初始化配置喵");
     command(ICON_INFO, "help", "完整帮助喵");
@@ -198,6 +213,7 @@ pub fn help() {
     command(ICON_DOWNLOAD, "bili", "下载 Bilibili 音视频喵");
     command(ICON_ARCHIVE, "x", "解压 tar / zip / 7z / rar 压缩包喵");
     command(ICON_MUSIC, "audio", "用 ffmpeg 转换音频格式喵");
+    command(ICON_FILE, "file", "查看文件信息喵");
     command(ICON_REPLACE, "replace", "直接替换文件喵");
     command(ICON_SETTINGS, "config", "查看或初始化配置喵");
     command(ICON_INFO, "help", "显示这份帮助喵");
@@ -246,6 +262,16 @@ pub fn help() {
     println!(
         "    {}",
         paint("格式: mp3 flac wav ogg opus m4a aac aiff", OVERLAY1)
+    );
+    println!();
+    println!("  {}", paint_bold("file", LAVENDER));
+    println!("    {}", paint("nya file <路径>", TEXT));
+    println!(
+        "    {}",
+        paint(
+            "显示相对/绝对路径、类型、大小、权限、所有者、时间和 file 识别结果喵",
+            OVERLAY1
+        )
     );
     println!();
     println!("  {}", paint_bold("replace", LAVENDER));

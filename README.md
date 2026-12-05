@@ -13,6 +13,7 @@ nya v0.1.2 喵
 - `bili`：下载 Bilibili 视频或音频。支持 BV / av / 链接，拉取可用清晰度后手动选。
 - `x`：解压 tar 系列、zip、7z、rar；加密 zip / 7z / rar 用 `-p` 给密码。
 - `audio`：用 ffmpeg 转换音频格式。
+- `file`：查看文件信息，显示相对/绝对路径、类型、大小、权限、所有者、时间和 `file` 识别结果。
 - `replace`：直接替换文件。支持备份旧文件、保留源文件、自动建目录和预演。
 
 ## 安装
@@ -51,6 +52,8 @@ nya x archive.tar.gz
 nya x archive.7z -o ~/Downloads/unpack
 nya x secret.zip -p 密码 -o ~/Downloads/unpack
 nya audio input.wav output.mp3
+nya file README.md
+nya file ~/Downloads/archive.7z
 nya replace new.txt old.txt
 nya replace new.txt old.txt --backup
 nya replace new.txt old.txt --keep
@@ -153,6 +156,7 @@ x86_64 原生构建，arm64 通过 `cross` 构建。推送 `v*` 标签时自动�
 - Bilibili 下载：`yt-dlp`，视频合并/音频转换需要 `ffmpeg`
 - 解压：`tar`、`7z`，rar 需要 7-Zip 支持
 - 音频：`ffmpeg`、`ffprobe`
+- 文件信息：`file`
 
 ## 注意
 
