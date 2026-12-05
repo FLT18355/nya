@@ -90,19 +90,13 @@ pub fn run(args: &[String]) -> Result<(), String> {
     }
 
     let has_file = util::command_exists("file");
-    if has_file {
-        if let Some(description) = file_output(&path, false) {
-            let width = ui::terminal_width().saturating_sub(20).max(16);
-            field(
-                ui::ICON_FILE_CODE,
-                "格式喵",
-                &util::truncate_width(&description, width),
-                ui::OVERLAY2,
-            );
-        }
-        if let Some(mime) = file_output(&path, true) {
-            field(ui::ICON_GLOBE, "MIME 喵", &mime, ui::OVERLAY2);
-        }
+    let format = if has_file {
+        file_output(&path, false)
+    } else {
+        None
+    };
+    if has_file && let Some(mime) = file_output(&path, true) {
+        field(ui::ICON_GLOBE, "MIME 喵", &mime, ui::OVERLAY2);
     }
 
     if !kind.is_dir() {
@@ -158,6 +152,9 @@ pub fn run(args: &[String]) -> Result<(), String> {
             ui::TEXT,
         );
     }
+    if let Some(description) = format {
+        field_wrapped(ui::ICON_FILE_CODE, "格式喵", &description, ui::OVERLAY2);
+    }
     if !has_file {
         ui::hint("没找到 file 命令喵，格式识别已跳过。");
     }
@@ -174,6 +171,49 @@ fn field(icon: &str, label: &str, value: &str, color: ui::Rgb) {
         " ".repeat(padding),
         ui::paint(value, color)
     );
+}
+
+fn field_wrapped(icon: &str, label: &str, value: &str, color: ui::Rgb) {
+    let padding = 14usize.saturating_sub(util::display_width(label));
+    let indent = 2 + util::display_width(icon) + 2 + 14 + 2;
+    let width = ui::terminal_width().saturating_sub(indent).max(8);
+    let mut line = String::new();
+    let mut used = 0usize;
+    let mut first = true;
+    for character in value.chars() {
+        let char_width = util::char_width(character);
+        if used > 0 && used + char_width > width {
+            print_line(icon, label, padding, indent, &line, color, first);
+            first = false;
+            line.clear();
+            used = 0;
+        }
+        line.push(character);
+        used += char_width;
+    }
+    print_line(icon, label, padding, indent, &line, color, first);
+}
+
+fn print_line(
+    icon: &str,
+    label: &str,
+    padding: usize,
+    indent: usize,
+    line: &str,
+    color: ui::Rgb,
+    first: bool,
+) {
+    if first {
+        println!(
+            "  {}  {}{}  {}",
+            ui::paint(icon, ui::MAUVE),
+            ui::paint(label, ui::OVERLAY1),
+            " ".repeat(padding),
+            ui::paint(line, color)
+        );
+    } else {
+        println!("{}{}", " ".repeat(indent), ui::paint(line, color));
+    }
 }
 
 fn absolute_display(path: &Path) -> PathBuf {
