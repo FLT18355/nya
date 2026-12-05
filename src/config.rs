@@ -20,6 +20,12 @@ merge = "mp4"
 format = "mp3"
 quality = "0"
 
+[replace]
+backup = false
+backup_suffix = ".bak"
+keep_source = false
+create_parents = false
+
 [output]
 template = "%(title)s [%(id)s].%(ext)s"
 
@@ -38,6 +44,10 @@ pub struct Config {
     pub output_template: String,
     pub yt_dlp: String,
     pub playlist: bool,
+    pub replace_backup: bool,
+    pub replace_backup_suffix: String,
+    pub replace_keep_source: bool,
+    pub replace_create_parents: bool,
     pub path: PathBuf,
     pub exists: bool,
 }
@@ -69,6 +79,10 @@ impl Config {
             output_template: "%(title)s [%(id)s].%(ext)s".to_owned(),
             yt_dlp: "yt-dlp".to_owned(),
             playlist: false,
+            replace_backup: false,
+            replace_backup_suffix: ".bak".to_owned(),
+            replace_keep_source: false,
+            replace_create_parents: false,
             path,
             exists: false,
         }
@@ -87,7 +101,10 @@ impl Config {
                     return Err(format!("配置区块格式错误（第 {line_number} 行）: {raw}"));
                 };
                 let name = name.trim();
-                if !matches!(name, "download" | "video" | "audio" | "output" | "tool") {
+                if !matches!(
+                    name,
+                    "download" | "video" | "audio" | "replace" | "output" | "tool"
+                ) {
                     return Err(format!("未知配置区块（第 {line_number} 行）: {name}"));
                 }
                 section = Some(name.to_owned());
@@ -108,11 +125,15 @@ impl Config {
                     "merge_format" => ("video", "merge"),
                     "audio_format" => ("audio", "format"),
                     "audio_quality" => ("audio", "quality"),
+                    "replace_backup" => ("replace", "backup"),
+                    "replace_backup_suffix" => ("replace", "backup_suffix"),
+                    "replace_keep_source" => ("replace", "keep_source"),
+                    "replace_create_parents" => ("replace", "create_parents"),
                     "output_template" => ("output", "template"),
                     "yt_dlp" => ("tool", "yt_dlp"),
                     other => {
                         return Err(format!(
-                            "未知配置项（第 {line_number} 行）: {other}\n配置项需要放在 [download] / [video] / [audio] / [output] / [tool] 区块内"
+                            "未知配置项（第 {line_number} 行）: {other}\n配置项需要放在 [download] / [video] / [audio] / [replace] / [output] / [tool] 区块内"
                         ));
                     }
                 },
@@ -148,6 +169,30 @@ impl Config {
                 ("audio", "quality") => {
                     require_value(&value, "[audio].quality", line_number)?;
                     self.audio_quality = value;
+                }
+                ("replace", "backup") => {
+                    self.replace_backup = parse_bool(&value).ok_or_else(|| {
+                        format!("[replace].backup 必须是 true/false（第 {line_number} 行）")
+                    })?;
+                }
+                ("replace", "backup_suffix") => {
+                    require_value(&value, "[replace].backup_suffix", line_number)?;
+                    if value.contains('/') || value.contains('\\') {
+                        return Err(format!(
+                            "[replace].backup_suffix 不能包含路径分隔符（第 {line_number} 行）"
+                        ));
+                    }
+                    self.replace_backup_suffix = value;
+                }
+                ("replace", "keep_source") => {
+                    self.replace_keep_source = parse_bool(&value).ok_or_else(|| {
+                        format!("[replace].keep_source 必须是 true/false（第 {line_number} 行）")
+                    })?;
+                }
+                ("replace", "create_parents") => {
+                    self.replace_create_parents = parse_bool(&value).ok_or_else(|| {
+                        format!("[replace].create_parents 必须是 true/false（第 {line_number} 行）")
+                    })?;
                 }
                 ("output", "template") => {
                     require_value(&value, "[output].template", line_number)?;
@@ -247,6 +292,30 @@ fn show(config: &Config) {
     );
     field("音频格式喵", config.audio_format.clone());
     field("音频质量喵", config.audio_quality.clone());
+    field(
+        "替换备份喵",
+        if config.replace_backup {
+            format!("开启 ({})", config.replace_backup_suffix)
+        } else {
+            "关闭".to_owned()
+        },
+    );
+    field(
+        "保留源文件喵",
+        if config.replace_keep_source {
+            "开启".to_owned()
+        } else {
+            "关闭".to_owned()
+        },
+    );
+    field(
+        "自动建目录喵",
+        if config.replace_create_parents {
+            "开启".to_owned()
+        } else {
+            "关闭".to_owned()
+        },
+    );
     field("输出模板喵", config.output_template.clone());
     field("yt-dlp 路径喵", config.yt_dlp.clone());
     println!();
@@ -294,6 +363,10 @@ fn print_help() {
     println!(
         "    {}",
         ui::paint("[audio]     音频格式 / 音频质量", ui::TEXT)
+    );
+    println!(
+        "    {}",
+        ui::paint("[replace]   备份 / 保留源文件 / 自动建目录", ui::TEXT)
     );
     println!("    {}", ui::paint("[output]    输出模板", ui::TEXT));
     println!("    {}", ui::paint("[tool]      yt-dlp 路径", ui::TEXT));

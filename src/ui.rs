@@ -247,6 +247,14 @@ pub fn help() {
         "    {}",
         paint("第一个文件搬到第二个文件的位置，旧文件被覆盖喵", OVERLAY1)
     );
+    println!(
+        "    {}",
+        paint("--backup / --no-backup  --keep / --move", OVERLAY1)
+    );
+    println!(
+        "    {}",
+        paint("--mkdir / --no-mkdir  -n, --dry-run", OVERLAY1)
+    );
     println!();
     println!("  {}", paint_bold("config", LAVENDER));
     println!("    {}", paint("nya config [init]", TEXT));

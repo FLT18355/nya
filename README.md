@@ -13,7 +13,7 @@ nya v0.1.2 喵
 - `bili`：下载 Bilibili 视频或音频。支持 BV / av / 链接，拉取可用清晰度后手动选。
 - `x`：解压 tar 系列、zip、7z、rar。
 - `audio`：用 ffmpeg 转换音频格式。
-- `replace`：直接替换文件，把源文件搬到目标位置并覆盖旧文件。
+- `replace`：直接替换文件。支持备份旧文件、保留源文件、自动建目录和预演。
 
 ## 安装
 
@@ -51,7 +51,21 @@ nya x archive.tar.gz
 nya x archive.7z -o ~/Downloads/unpack
 nya audio input.wav output.mp3
 nya replace new.txt old.txt
+nya replace new.txt old.txt --backup
+nya replace new.txt old.txt --keep
+nya replace new.txt old.txt --mkdir --dry-run
 ```
+
+### replace 选项
+
+| 选项 | 作用 |
+|---|---|
+| `--backup` / `--no-backup` | 覆盖前把旧文件备份成 `<目标>.bak` |
+| `--keep` / `--move` | 保留源文件（复制）/ 搬走源文件（默认） |
+| `--mkdir` / `--no-mkdir` | 目标目录不存在时自动创建 |
+| `-n` / `--dry-run` | 只显示会做什么，不改文件 |
+
+默认值来自配置的 `[replace]` 区块，命令行选项优先。跨磁盘也能替换。
 
 ### bili 短选项
 
@@ -96,6 +110,12 @@ merge = "mp4"
 format = "mp3"
 quality = "0"
 
+[replace]
+backup = false
+backup_suffix = ".bak"
+keep_source = false
+create_parents = false
+
 [output]
 template = "%(title)s [%(id)s].%(ext)s"
 
@@ -138,4 +158,4 @@ x86_64 原生构建，arm64 通过 `cross` 构建。推送 `v*` 标签时自动�
 - `cache` 只删已知缓存目录；Poetry 保留 `virtualenvs/`，Cargo 只清 `registry/cache` 和 `git/db`，Gradle 只清 `caches/modules-2`。
 - 项目内的 `.git` / `.yarn/cache` 等缓存会被拒绝清理。
 - Bun 缓存包含 `~/.cache/bun` 和 `~/.bun/install/cache`。
-- `replace` 会覆盖旧文件并移走源文件；跨磁盘也能替换。
+- `replace` 默认覆盖旧文件并移走源文件；`--backup` 可先留一份 `.bak`。
