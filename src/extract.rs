@@ -1,7 +1,7 @@
 use std::ffi::OsString;
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Command, Stdio};
 
 use crate::ui;
 use crate::util;
@@ -17,6 +17,7 @@ enum ArchiveKind {
 pub fn run(args: &[String]) -> Result<(), String> {
     let mut input: Option<PathBuf> = None;
     let mut output: Option<PathBuf> = None;
+    let mut password: Option<String> = None;
     let mut index = 0usize;
     while index < args.len() {
         match args[index].as_str() {
@@ -30,6 +31,16 @@ pub fn run(args: &[String]) -> Result<(), String> {
                     return Err("-o 后面需要输出目录".to_owned());
                 };
                 output = Some(PathBuf::from(value));
+            }
+            "-p" | "--password" => {
+                index += 1;
+                let Some(value) = args.get(index) else {
+                    return Err("-p 后面需要密码".to_owned());
+                };
+                if value.is_empty() {
+                    return Err("密码不能为空喵".to_owned());
+                }
+                password = Some(value.clone());
             }
             arg if arg.starts_with('-') => {
                 return Err(format!("未知选项: {arg}"));
@@ -53,6 +64,9 @@ pub fn run(args: &[String]) -> Result<(), String> {
     }
 
     let kind = detect(&input)?;
+    if password.is_some() && matches!(kind, ArchiveKind::Tar) {
+        return Err("tar 系列不支持密码喵\n加密包请先解密成 tar".to_owned());
+    }
     let explicit_output = output.is_some();
     let destination = output.unwrap_or_else(|| default_destination(&input));
     let (created, empty) = prepare_destination(&destination, explicit_output)?;
@@ -71,13 +85,31 @@ pub fn run(args: &[String]) -> Result<(), String> {
         ui::paint("输出目录喵", ui::OVERLAY1),
         ui::paint(util::pretty_path(&destination), ui::MAUVE)
     );
+    println!(
+        "  {}  {}",
+        ui::paint("密码喵", ui::OVERLAY1),
+        ui::paint(
+            if password.is_some() {
+                "已提供（不显示喵）"
+            } else {
+                "无"
+            },
+            ui::OVERLAY2
+        )
+    );
     println!();
 
-    let mut command = build_command(kind, &input, &destination)?;
+    let mut command = build_command(kind, &input, &destination, password.as_deref())?;
+    command.stdin(Stdio::null());
     let result = util::run_with_spinner(&mut command, "解压中");
     if let Err(error) = result {
         if created {
             let _ = fs::remove_dir_all(&destination);
+        }
+        if password.is_none() && !matches!(kind, ArchiveKind::Tar) {
+            return Err(format!(
+                "{error}\n如果压缩包有密码喵，加 -p 密码 再试一次。"
+            ));
         }
         return Err(error);
     }
@@ -103,7 +135,17 @@ fn print_help() {
     println!();
     println!(
         "  {}",
-        ui::paint("用法: nya x <压缩包> [-o 输出目录]", ui::TEXT)
+        ui::paint("用法: nya x <压缩包> [-o 输出目录] [-p 密码]", ui::TEXT)
+    );
+    println!();
+    println!("  {}", ui::paint_bold("选项", ui::LAVENDER));
+    println!(
+        "    {}",
+        ui::paint("-o, --output    指定输出目录", ui::TEXT)
+    );
+    println!(
+        "    {}",
+        ui::paint("-p, --password  加密 zip / 7z / rar 的密码", ui::TEXT)
     );
     println!();
     println!("  {}", ui::paint_bold("支持", ui::LAVENDER));
@@ -201,7 +243,12 @@ fn prepare_destination(path: &Path, explicit: bool) -> Result<(bool, bool), Stri
     Ok((true, true))
 }
 
-fn build_command(kind: ArchiveKind, archive: &Path, destination: &Path) -> Result<Command, String> {
+fn build_command(
+    kind: ArchiveKind,
+    archive: &Path,
+    destination: &Path,
+    password: Option<&str>,
+) -> Result<Command, String> {
     match kind {
         ArchiveKind::Tar => {
             let mut command = Command::new("tar");
@@ -209,7 +256,24 @@ fn build_command(kind: ArchiveKind, archive: &Path, destination: &Path) -> Resul
             Ok(command)
         }
         ArchiveKind::Zip => {
-            if util::command_exists("unzip") {
+            if password.is_some() {
+                if util::command_exists("7zz") || util::command_exists("7z") {
+                    seven_zip_command(archive, destination, password)
+                } else if util::command_exists("unzip") {
+                    let mut command = Command::new("unzip");
+                    command
+                        .arg("-q")
+                        .arg("-o")
+                        .arg("-P")
+                        .arg(password.unwrap())
+                        .arg(archive)
+                        .arg("-d")
+                        .arg(destination);
+                    Ok(command)
+                } else {
+                    Err("加密 zip 需要 7z、7zz 或 unzip。".to_owned())
+                }
+            } else if util::command_exists("unzip") {
                 let mut command = Command::new("unzip");
                 command
                     .arg("-q")
@@ -219,14 +283,20 @@ fn build_command(kind: ArchiveKind, archive: &Path, destination: &Path) -> Resul
                     .arg(destination);
                 Ok(command)
             } else {
-                seven_zip_command(archive, destination)
+                seven_zip_command(archive, destination, password)
             }
         }
-        ArchiveKind::SevenZip | ArchiveKind::Rar => seven_zip_command(archive, destination),
+        ArchiveKind::SevenZip | ArchiveKind::Rar => {
+            seven_zip_command(archive, destination, password)
+        }
     }
 }
 
-fn seven_zip_command(archive: &Path, destination: &Path) -> Result<Command, String> {
+fn seven_zip_command(
+    archive: &Path,
+    destination: &Path,
+    password: Option<&str>,
+) -> Result<Command, String> {
     let program = if util::command_exists("7zz") {
         "7zz"
     } else if util::command_exists("7z") {
@@ -243,8 +313,11 @@ fn seven_zip_command(archive: &Path, destination: &Path) -> Result<Command, Stri
         .arg("-bd")
         .arg("-bso0")
         .arg("-bsp0")
-        .arg(output_arg)
-        .arg(archive);
+        .arg(output_arg);
+    if let Some(password) = password {
+        command.arg(format!("-p{password}"));
+    }
+    command.arg(archive);
     Ok(command)
 }
 

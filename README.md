@@ -11,7 +11,7 @@ nya v0.1.2 喵
 
 - `cache`：清理 Bun / npm / pnpm / yarn / Go / uv / pip / Poetry / Cargo / Rustup / Deno / Composer / Gradle / Homebrew 缓存。默认全不选，终端里自己勾。
 - `bili`：下载 Bilibili 视频或音频。支持 BV / av / 链接，拉取可用清晰度后手动选。
-- `x`：解压 tar 系列、zip、7z、rar。
+- `x`：解压 tar 系列、zip、7z、rar；加密 zip / 7z / rar 用 `-p` 给密码。
 - `audio`：用 ffmpeg 转换音频格式。
 - `replace`：直接替换文件。支持备份旧文件、保留源文件、自动建目录和预演。
 
@@ -49,6 +49,7 @@ nya bili BV1xx411c7mD -o ~/Videos
 
 nya x archive.tar.gz
 nya x archive.7z -o ~/Downloads/unpack
+nya x secret.zip -p 密码 -o ~/Downloads/unpack
 nya audio input.wav output.mp3
 nya replace new.txt old.txt
 nya replace new.txt old.txt --backup
@@ -159,3 +160,4 @@ x86_64 原生构建，arm64 通过 `cross` 构建。推送 `v*` 标签时自动�
 - 项目内的 `.git` / `.yarn/cache` 等缓存会被拒绝清理。
 - Bun 缓存包含 `~/.cache/bun` 和 `~/.bun/install/cache`。
 - `replace` 默认覆盖旧文件并移走源文件；`--backup` 可先留一份 `.bak`。
+- `x` 的密码只适用于 zip / 7z / rar；tar 系列本身不支持密码加密。

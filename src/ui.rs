@@ -226,7 +226,14 @@ pub fn help() {
     println!("    {}", paint("默认列出可用清晰度让你选喵", OVERLAY1));
     println!();
     println!("  {}", paint_bold("x", LAVENDER));
-    println!("    {}", paint("nya x <压缩包> [-o 输出目录]", TEXT));
+    println!(
+        "    {}",
+        paint("nya x <压缩包> [-o 输出目录] [-p 密码]", TEXT)
+    );
+    println!(
+        "    {}",
+        paint("加密 zip / 7z / rar 用 -p 指定密码喵", OVERLAY1)
+    );
     println!();
     println!("  {}", paint_bold("audio", LAVENDER));
     println!(
