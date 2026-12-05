@@ -35,6 +35,7 @@ pub const ICON_SQUARE: &str = "\u{f096}";
 pub const ICON_CARET_RIGHT: &str = "\u{f0da}";
 pub const ICON_COOKIE: &str = "\u{f563}";
 pub const ICON_FOLDER: &str = "\u{f07b}";
+pub const ICON_REPLACE: &str = "\u{f0ec}";
 
 const RESET: &str = "\x1b[0m";
 const SPINNERS: [&str; 10] = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
@@ -157,6 +158,7 @@ pub fn home() {
     command(ICON_DOWNLOAD, "bili", "下载 Bilibili 音视频喵");
     command(ICON_ARCHIVE, "x", "解压 tar / zip / 7z / rar 喵");
     command(ICON_MUSIC, "audio", "转换音频格式喵");
+    command(ICON_REPLACE, "replace", "直接替换文件喵");
     command(ICON_SETTINGS, "config", "查看或初始化配置喵");
     command(ICON_INFO, "help", "完整帮助喵");
     println!();
@@ -196,6 +198,7 @@ pub fn help() {
     command(ICON_DOWNLOAD, "bili", "下载 Bilibili 音视频喵");
     command(ICON_ARCHIVE, "x", "解压 tar / zip / 7z / rar 压缩包喵");
     command(ICON_MUSIC, "audio", "用 ffmpeg 转换音频格式喵");
+    command(ICON_REPLACE, "replace", "直接替换文件喵");
     command(ICON_SETTINGS, "config", "查看或初始化配置喵");
     command(ICON_INFO, "help", "显示这份帮助喵");
     println!();
@@ -236,6 +239,13 @@ pub fn help() {
     println!(
         "    {}",
         paint("格式: mp3 flac wav ogg opus m4a aac aiff", OVERLAY1)
+    );
+    println!();
+    println!("  {}", paint_bold("replace", LAVENDER));
+    println!("    {}", paint("nya replace <替换文件> <被替换文件>", TEXT));
+    println!(
+        "    {}",
+        paint("第一个文件搬到第二个文件的位置，旧文件被覆盖喵", OVERLAY1)
     );
     println!();
     println!("  {}", paint_bold("config", LAVENDER));

@@ -13,6 +13,7 @@ nya v0.1.2 喵
 - `bili`：下载 Bilibili 视频或音频。支持 BV / av / 链接，拉取可用清晰度后手动选。
 - `x`：解压 tar 系列、zip、7z、rar。
 - `audio`：用 ffmpeg 转换音频格式。
+- `replace`：直接替换文件，把源文件搬到目标位置并覆盖旧文件。
 
 ## 安装
 
@@ -49,6 +50,7 @@ nya bili BV1xx411c7mD -o ~/Videos
 nya x archive.tar.gz
 nya x archive.7z -o ~/Downloads/unpack
 nya audio input.wav output.mp3
+nya replace new.txt old.txt
 ```
 
 ### bili 短选项
@@ -136,3 +138,4 @@ x86_64 原生构建，arm64 通过 `cross` 构建。推送 `v*` 标签时自动�
 - `cache` 只删已知缓存目录；Poetry 保留 `virtualenvs/`，Cargo 只清 `registry/cache` 和 `git/db`，Gradle 只清 `caches/modules-2`。
 - 项目内的 `.git` / `.yarn/cache` 等缓存会被拒绝清理。
 - Bun 缓存包含 `~/.cache/bun` 和 `~/.bun/install/cache`。
+- `replace` 会覆盖旧文件并移走源文件；跨磁盘也能替换。

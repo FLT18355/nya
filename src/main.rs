@@ -3,6 +3,7 @@ mod bili;
 mod cache;
 mod config;
 mod extract;
+mod replace;
 mod ui;
 mod util;
 
@@ -22,6 +23,7 @@ fn main() -> ExitCode {
         "config" | "cfg" => config::run(rest),
         "x" | "extract" | "unpack" => extract::run(rest),
         "audio" | "a" => audio::run(rest),
+        "replace" | "r" => replace::run(rest),
         "help" | "-h" | "--help" => {
             ui::help();
             Ok(())
